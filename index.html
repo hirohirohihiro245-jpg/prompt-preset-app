@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>プロンプトプリセット</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="プリセット">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#17181c;--sub:#5b5e68;--line:#d5d7dd;--bad:#b3261e;--c:#c2185b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15171c;--ink:#f1f1f3;--sub:#a9adb8;--line:#3a3e48;--bad:#ffb4ab}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:250px;overflow-x:clip}
+header,main{max-width:760px;margin:auto;padding:16px}header{padding-top:max(16px,env(safe-area-inset-top))}
+h1{font-size:26px;line-height:1.1;margin:0 0 14px}
+button,input,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px;padding:8px 14px}
+button{cursor:pointer}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #2f7df6;outline-offset:2px}
+input,textarea{width:100%}
+#cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#cats button{background:var(--c);color:#fff;border:0;min-height:62px;font-weight:700;font-size:14px;line-height:1.25;padding:6px;overflow-wrap:anywhere}
+#cats button[aria-pressed=false]{opacity:.6}
+#cats button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--c)}
+#cats .full{grid-column:1/-1;min-height:48px}
+#cats small{display:block;font-size:13px;font-weight:400}
+main{display:grid;gap:12px;padding-top:4px}
+.row{display:flex;gap:8px;align-items:center}.row>:first-child{flex:1}.row button{flex:none}
+h2{font-size:20px;margin:0;overflow-wrap:anywhere}
+#list{display:grid;gap:10px}
+.card{display:flex;border:2px solid var(--c);border-radius:12px;overflow:hidden}
+.card button{border:0;border-radius:0;text-align:left;overflow-wrap:anywhere}
+.card .pick{flex:1;padding:12px 14px}.card b{display:block;font-size:17px}.card span{color:var(--sub);font-size:14px}
+.card .ed{flex:none;border-left:1px solid var(--line);font-size:14px}
+.card .pick[aria-pressed=true]{background:var(--c);color:#fff}.card [aria-pressed=true] span{color:#fff}
+.on{background:var(--ink);color:var(--bg)}
+#msg{color:var(--sub);margin:0;min-height:24px}
+#tray{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:12px max(16px,calc(50vw - 364px)) max(16px,env(safe-area-inset-bottom))}
+#out{max-height:72px;overflow:auto;margin:0 0 8px;overflow-wrap:anywhere}
+#tray button{background:transparent;border-color:currentColor;color:inherit}#tray #copy{background:var(--bg);color:var(--ink);font-weight:700}
+#imp{width:100%;margin-top:10px;font-weight:700}
+#sb,#s1,#s2{display:grid;gap:12px}#sb p{margin:0}#se:empty{display:none}#sb .hint{color:var(--sub);font-size:14px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center;padding:6px 0 6px 10px;border-left:6px solid var(--c);border-bottom:1px solid var(--line)}.sr span{overflow-wrap:anywhere}.sr small{display:block;font-size:13px;color:var(--sub)}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;padding:0 6px}
+#tray .r2{margin-top:8px}#tray .r2 button{flex:1}
+#qb{display:grid;gap:12px}#qb p{margin:0}#qe:empty{display:none}#qn{color:var(--sub);font-size:14px}ol{padding-left:1.4em}summary{min-height:44px;padding:10px 0;cursor:pointer}details button{width:100%}
+.qi{border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:8px}.qi span{color:var(--sub);font-size:14px;overflow-wrap:anywhere}.qi span{display:block;margin-top:6px}.qname{font-weight:700}.qi div{display:flex;gap:8px;align-items:center}.qi output{min-width:3.5em;text-align:center}.qi .rm{margin-left:auto}
+.conv{margin-top:8px;width:100%}#df .conv{margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{font-size:14px;padding:6px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.sr input{margin-top:4px;padding:6px 10px}.sr.lab{grid-template-columns:minmax(0,1fr)}.sr em{display:block;font-style:normal;font-size:13px;color:var(--bad)}
+#bb{display:grid;gap:12px}#bb p{margin:0}#bb hr{width:100%;border:0;border-top:1px solid var(--line)}
+#rename,#bk{font-size:14px}#bk{justify-self:start}
+#jt{display:flex;flex-wrap:wrap;gap:8px}#jt button{flex:1 1 140px}#chips small{display:block;font-size:13px;opacity:.85}.card .ja{display:block;color:var(--ink)}
+#tools{display:flex;flex-wrap:wrap;gap:8px}#tools button{flex:1 1 140px}#kill{background:#b3261e;color:#fff;border-color:#b3261e}
+#chips .mark{background:#b3261e!important;border-color:#b3261e!important;color:#fff;text-decoration:line-through}
+#rename{justify-self:start;margin-top:20px;color:var(--sub);font-size:14px}
+#view{display:grid;grid-template-columns:1fr 1fr;gap:0}#view button:first-child{border-radius:10px 0 0 10px}#view button:last-child{border-radius:0 10px 10px 0}#view [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+[hidden]{display:none!important}
+#chips{display:flex;flex-wrap:wrap;gap:8px}#chips button{border:2px solid var(--c);text-align:left;overflow-wrap:anywhere;max-width:100%}#chips [aria-pressed=true]{background:var(--c);color:#fff}
+dialog{width:min(420px,calc(100vw - 32px));border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:18px}
+#err{color:var(--bad);margin:0}#err.ok{color:var(--ink)}#err:empty{display:none}#df .row{flex-wrap:wrap}
+dialog::backdrop{background:#0009}dialog form{display:grid;gap:12px}
+#move{display:flex;flex-wrap:wrap;gap:6px}#move label{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px}#move input{width:auto;min-height:0;margin:0 6px 0 0}
+</style></head><body>
+<noscript><p style="margin:0;padding:16px;background:#b3261e;color:#fff;font:16px/1.6 sans-serif">今はプレビューで開いているため、カテゴリーが表示されず、ボタンも動きません。SafariでWebページとして開いてください。</p></noscript>
+<header><h1>プロンプトプリセット</h1><div id="cats"></div><button id="imp" disabled>プロンプトを貼って自動で仕分け</button></header>
+<main>
+<h2 id="name"></h2>
+<div id="view"><button id="vp">プリセット</button><button id="vt">タグ</button></div>
+<button class="on" id="new" disabled>＋ プリセットを作る</button>
+<form id="add"><div class="row"><textarea id="draft" rows="2" autocapitalize="off" aria-label="追加するタグ" placeholder="タグを入力（訳つきの貼り付けもOK）"></textarea><button class="on" id="save">保存</button></div><button type="button" id="c1" class="conv">日本語を英語タグに変換</button></form>
+<input id="q" type="search" aria-label="検索" placeholder="名前かタグで全体から検索">
+<div id="jt"><button id="tr"></button><button id="js"></button></div>
+<p id="msg" role="status">読み込み中…</p><button id="undo" hidden>削除を元に戻す</button>
+<div id="list"></div><div id="tools"><button id="edit">タグを編集</button><button id="bulk">まとめて削除</button><button id="all">すべて選ぶ</button><button id="kill"></button></div><div id="chips"></div>
+<button id="rename">カテゴリー名を変更</button><button id="bk">バックアップと復元</button><p class="hint" id="tip" hidden></p>
+</main>
+<section id="tray" aria-label="1枚分のプロンプト"><p id="out"></p><div class="row"><button id="copy">コピー</button><button id="keep">プリセット保存</button><button id="clear">解除</button></div><div class="row r2"><button id="qa">生成リストに追加</button><button id="qo">リストを見る</button></div></section>
+<dialog id="qd" aria-labelledby="qh"><div id="qb"><h2 id="qh">生成リスト</h2><p id="qn"></p><div id="ql"></div><button class="on" id="qc">全部コピー</button><button id="qx">リストを空にする</button><button id="qu" hidden>元に戻す</button><p id="qe" role="status"></p>
+<details><summary>Draw Thingsで続けて生成する方法</summary><ol><li>初回だけ、下のボタンでスクリプトをコピーし、Draw Thingsのスクリプト欄に新規作成して貼り付けます。</li><li>「全部コピー」を押します。</li><li>Draw Thingsでモデルやサイズを選び、スクリプトを実行します。</li><li>出てきた欄に貼り付けて「生成開始」を押します。</li></ol><button id="qs">スクリプトをコピー</button></details>
+<button id="qz">閉じる</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dh"><form id="df"><h2 id="dh"></h2><label id="nl"><span id="nt">名前</span><input id="dt" autocomplete="off"></label><label id="tl">タグの組み合わせ<textarea id="dx" rows="6" autocapitalize="off" placeholder="1girl, short black hair, blue eyes, school uniform"></textarea></label><button type="button" id="c2" class="conv">日本語を英語タグに変換</button><label id="jl">日本語名<input id="dj" autocomplete="off" placeholder="例：笑顔"></label><div id="move"></div><p id="err" role="alert"></p><div class="row"><button class="on" id="ok">保存</button><button type="button" id="dup">複製</button><button type="button" id="del">削除</button><button type="button" id="cancel">閉じる</button></div></form></dialog>
+<dialog id="sd" aria-labelledby="sh"><div id="sb"><h2 id="sh">プロンプトを仕分け</h2>
+<div id="s1"><div class="seg" id="sg"><button id="m0">英語タグに訳と分類をつける</button><button id="m1">日本語の文章からタグを作る</button></div>
+<label><span id="sxl"></span><textarea id="sx" rows="5" autocapitalize="off"></textarea></label><button class="on" id="ai">1. AI用にコピー</button>
+<p class="hint">コピーした文章を、お使いのAIのチャットに貼って送ってください。返事を丸ごとコピーして、下に貼ります。</p>
+<label>AIの返事<textarea id="sy" rows="5" autocapitalize="off" placeholder="smile | 笑顔 | ポーズ・表情"></textarea></label><button class="on" id="go">2. 返事を読み取る</button><button id="sk">AIを使わずに確認へ進む</button></div>
+<div id="s2"><p id="sm"></p><button id="ra">足りない分だけ、もう一度AI用にコピー</button><label id="ul">未分類をまとめて選ぶ<select id="ua"></select></label><div id="rows"></div><label id="snl">プリセットの名前（任意）<input id="sn" autocomplete="off" placeholder="例：ミサキ"></label><p class="hint" id="snh">名前を入れると、カテゴリーごとのプリセットもこの名前で作ります。</p><button class="on" id="sv">保存</button><button id="sr">入力に戻る</button></div>
+<p id="se" role="status"></p><button id="sc">閉じる</button></div></dialog>
+<dialog id="bd" aria-labelledby="bh"><div id="bb"><h2 id="bh">バックアップと復元</h2><p id="bi"></p><button class="on" id="bx">ファイルに書き出す</button><p>書き出したファイルは「ファイル」アプリやiCloud Driveに保存してください。ホーム画面のアイコンを削除すると、アプリの中のデータも消えます。</p><hr><label>バックアップから復元<input id="bf" type="file" accept=".json,application/json"></label><div class="row" id="br" hidden><button id="ba">今のデータに追加</button><button id="bo">全部置き換え</button></div><button id="bu" hidden>復元する前に戻す</button><p id="be" role="status"></p><button id="bz">閉じる</button></div></dialog>
+<script type="text/plain" id="dts">
+//@api-1.0
+// 生成リストをまとめて生成
+const input = requestFromUser("連続生成", "生成開始", function () {
+  return [this.textField("", "生成リストを貼り付け", true, 300)];
+});
+const raw = input && input[0] ? String(input[0]) : "";
+const prompts = raw.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(function (p) { return p.length > 0; });
+const base = pipeline.configuration;
+const runId = Date.now();
+console.log("プロンプト数: " + prompts.length);
+for (let i = 0; i < prompts.length; i++) {
+  console.log((i + 1) + "/" + prompts.length + " " + prompts[i]);
+  const cfg = JSON.parse(JSON.stringify(base));
+  cfg.seed = -1;
+  canvas.clear();
+  pipeline.run({ configuration: cfg, prompt: prompts[i] });
+  canvas.saveImage(filesystem.pictures.path + "/list_" + runId + "_" + (i + 1) + ".png", true);
+}
+console.log("完了");
+</script>
+<script type="text/plain" id="dic">
+0|1girl=女の子1人;1boy=男の子1人;2girls=女の子2人;2boys=男の子2人;1woman=女性1人;1man=男性1人;solo=1人だけ;multiple girls=複数の女の子;multiple boys=複数の男の子;adult=大人;elderly=高齢者;black hair=黒髪;brown hair=茶髪;blonde hair=金髪;silver hair=銀髪;white hair=白髪;red hair=赤髪;blue hair=青髪;pink hair=ピンク髪;green hair=緑髪;purple hair=紫髪;orange hair=オレンジ髪;grey hair=灰色の髪;long hair=長い髪;short hair=短い髪;medium hair=ミディアムヘア;very long hair=とても長い髪;straight hair=ストレートヘア;wavy hair=ウェーブヘア;curly hair=巻き髪;messy hair=乱れ髪;ponytail=ポニーテール;twintails=ツインテール;side ponytail=サイドポニー;braid=三つ編み;twin braids=おさげ;hair bun=お団子ヘア;bob cut=ボブカット;bangs=前髪;blunt bangs=ぱっつん前髪;ahoge=アホ毛;blue eyes=青い目;red eyes=赤い目;brown eyes=茶色の目;green eyes=緑の目;black eyes=黒い目;purple eyes=紫の目;yellow eyes=黄色い目;golden eyes=金色の目;heterochromia=オッドアイ;freckles=そばかす;beard=あごひげ;mustache=口ひげ;tall=背が高い;muscular=筋肉質;slim=細身;dark skin=褐色の肌;pale skin=白い肌;pointy ears=とがった耳;animal ears=獣耳;cat ears=猫耳;fox ears=狐耳;tail=しっぽ;wings=翼;horns=角;halo=光の輪;robot=ロボット;elf=エルフ;cat=猫;dog=犬;bird=鳥;dragon=ドラゴン
+1|school uniform=制服;sailor uniform=セーラー服;blazer=ブレザー;shirt=シャツ;white shirt=白いシャツ;t-shirt=Tシャツ;hoodie=パーカー;sweater=セーター;cardigan=カーディガン;jacket=ジャケット;leather jacket=革ジャン;coat=コート;trench coat=トレンチコート;dress=ドレス;white dress=白いドレス;skirt=スカート;pleated skirt=プリーツスカート;long skirt=ロングスカート;pants=ズボン;jeans=ジーンズ;shorts=短パン;suit=スーツ;business suit=ビジネススーツ;vest=ベスト;kimono=着物;yukata=浴衣;hakama=袴;maid outfit=メイド服;apron=エプロン;armor=鎧;cape=マント;cloak=外套;pajamas=パジャマ;sportswear=スポーツウェア;uniform=ユニフォーム;military uniform=軍服;lab coat=白衣;necktie=ネクタイ;bow tie=蝶ネクタイ;ribbon=リボン;hair ribbon=髪リボン;hair ornament=髪飾り;hairclip=ヘアピン;headband=カチューシャ;scrunchie=シュシュ;hat=帽子;cap=キャップ;beanie=ニット帽;straw hat=麦わら帽子;witch hat=魔女の帽子;crown=王冠;glasses=眼鏡;sunglasses=サングラス;mask=マスク;scarf=マフラー;gloves=手袋;earrings=イヤリング;necklace=ネックレス;bracelet=ブレスレット;ring=指輪;belt=ベルト;boots=ブーツ;sneakers=スニーカー;shoes=靴;loafers=ローファー;sandals=サンダル;high heels=ハイヒール;socks=靴下;backpack=リュック;bag=かばん;umbrella=傘;headphones=ヘッドホン;sword=剣;katana=刀
+2|smile=笑顔;grin=にやり;laughing=笑っている;open mouth=口を開ける;closed mouth=口を閉じる;closed eyes=目を閉じる;one eye closed=ウインク;crying=泣いている;tears=涙;angry=怒り;sad=悲しい;surprised=驚き;scared=怖がる;embarrassed=恥ずかしがる;blush=赤面;serious=真剣;expressionless=無表情;sleepy=眠そう;confused=困惑;shouting=叫ぶ;standing=立つ;sitting=座る;kneeling=ひざまずく;lying=横になる;walking=歩く;running=走る;jumping=跳ぶ;flying=飛ぶ;dancing=踊る;sleeping=眠る;reading=読書;writing=書く;eating=食べる;drinking=飲む;cooking=料理する;singing=歌う;fighting=戦う;fighting stance=戦闘の構え;looking at viewer=こちらを見る;looking back=振り返る;looking up=見上げる;looking down=見下ろす;looking away=目をそらす;looking to the side=横を見る;looking out window=窓の外を見る;arms crossed=腕組み;hand on hip=腰に手を当てる;hands in pockets=ポケットに手;waving=手を振る;pointing=指さす;peace sign=ピースサイン;v=ピース;arms up=両手を上げる;outstretched arm=腕を伸ばす;leaning forward=前かがみ;leaning back=後ろにもたれる;holding hands=手をつなぐ;hug=抱き合う;holding book=本を持つ;holding phone=スマホを持つ;holding umbrella=傘を持つ;holding sword=剣を持つ
+3|outdoors=屋外;indoors=屋内;simple background=シンプルな背景;white background=白背景;black background=黒背景;gradient background=グラデーション背景;blurry background=ぼかした背景;classroom=教室;school=学校;hallway=廊下;rooftop=屋上;library=図書館;cafe=カフェ;restaurant=レストラン;kitchen=台所;bedroom=寝室;living room=居間;office=オフィス;hospital=病院;shop=店;city=街;cityscape=街並み;street=通り;alley=路地;train station=駅;train interior=電車内;bridge=橋;park=公園;garden=庭;forest=森;mountain=山;river=川;lake=湖;ocean=海;beach=砂浜;field=野原;flower field=花畑;desert=砂漠;cave=洞窟;castle=城;ruins=遺跡;shrine=神社;temple=寺;church=教会;village=村;space=宇宙;sky=空;blue sky=青空;night sky=夜空;starry sky=星空;cloud=雲;moon=月;full moon=満月;sun=太陽;day=昼;night=夜;morning=朝;evening=夕方;sunset=夕焼け;sunrise=日の出;rain=雨;snow=雪;fog=霧;storm=嵐;wind=風;spring=春;summer=夏;autumn=秋;winter=冬;cherry blossoms=桜;autumn leaves=紅葉;flower=花;tree=木;window=窓;desk=机;chair=椅子;water=水;fire=火
+4|masterpiece=傑作;best quality=最高品質;high quality=高品質;highly detailed=細部まで緻密;absurdres=超高解像度;highres=高解像度;anime style=アニメ調;manga style=漫画風;comic=漫画;monochrome=モノクロ;greyscale=グレースケール;lineart=線画;sketch=スケッチ;watercolor=水彩;oil painting=油絵;pixel art=ドット絵;photorealistic=写実的;realistic=リアル;3d=3D;flat color=ベタ塗り;cel shading=セル塗り;screentone=スクリーントーン;bold outlines=太い輪郭線;high contrast=高コントラスト;pastel colors=パステルカラー;vivid colors=鮮やかな色;muted colors=落ち着いた色;soft lighting=やわらかい光;dramatic lighting=劇的な光;cinematic lighting=映画的な光;backlighting=逆光;rim lighting=縁の光;sunlight=日光;close-up=アップ;portrait=胸から上;upper body=上半身;cowboy shot=太ももから上;full body=全身;wide shot=引きの構図;from above=上から見た構図;from below=下から見た構図;from side=横から見た構図;from behind=後ろから見た構図;dutch angle=斜めの構図;depth of field=被写界深度;bokeh=ボケ;motion blur=動きのぶれ;speed lines=集中線・スピード線;dynamic angle=迫力のある角度
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),COL=['#c2185b','#a34700','#2457c5','#08746f','#6b46a8','#a82727','#3d4454'],FULL=6,ORDER=[6,4,0,1,2,5,3];
+let names=['キャラ','服装','ポーズ・表情','背景','画風・画質','その他'];
+let items=[],sel=[],cat=0,tagView=false,editing=false,bulk=false,busy=false,marks=new Set(),shown=[],ja=new Map(),jaOn=true,sort={open:false,rows:null,done:[],mode:0,asked:null,lab:false},sBusy=false,meta={},queue=[],gone=null,qBusy=false,mode=null,target=null,removed=null,db=null,base='',ready=false;
+const label=i=>i===FULL?'完成プロンプト':names[i];
+const say=t=>$('msg').textContent=t;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const split=t=>t.split(/[,、，\n]+/).map(s=>s.trim()).filter(Boolean);
+const chosen=()=>items.filter(t=>sel.includes(t.id)).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||sel.indexOf(a.id)-sel.indexOf(b.id));
+const prompt1=()=>[...new Set(chosen().flatMap(t=>split(t.text)))].join(', ');
+const DICT=new Map();for(const l of $('dic').textContent.trim().split('\n')){const[c,w]=l.split('|');for(const p of w.split(';')){const[e,j]=p.split('=');DICT.set(e,{jp:j,c:+c})}}
+const HAS=/[ぁ-んァ-ヶ一-龠]/;
+// 「black hair（黒髪）」「smile: 笑顔」などを英語タグと訳に分ける
+const balanced=t=>(t.match(/[（(]/g)||[]).length===(t.match(/[)）]/g)||[]).length;
+const isEn=t=>/[A-Za-z]/.test(t)&&!HAS.test(t);
+function pairOf(t){
+  let m=t.match(/^(.+?)\s*[（(\[【「]([^（()）]*)[)）\]】」]$/);
+  if(m){if(isEn(m[1])&&balanced(m[1])&&HAS.test(m[2]))return[m[1],m[2]];if(HAS.test(m[1])&&!/[A-Za-z]/.test(m[1])&&isEn(m[2]))return[m[2],m[1]]}
+  for(const re of[/\t|\||→|⇒|=>|->|[=＝:：]|\s[-–—\/]\s|[–—]/g,/\s+/g])for(const x of t.matchAll(re)){
+    const a=t.slice(0,x.index).trim(),b=t.slice(x.index+x[0].length).trim();if(!a||!b||!balanced(a))continue;
+    if(isEn(a)&&HAS.test(re.source==='\\s+'?b.split(/\s/)[0]:b))return[a,b];
+    if(HAS.test(a)&&!/[A-Za-z]/.test(a)&&isEn(b))return[b,a]}
+  m=t.match(/^([A-Za-z0-9][A-Za-z0-9 _'-]{3,}?)([ぁ-んァ-ヶ一-龠].*)$/);
+  return m?[m[1].trim(),m[2]]:null}
+function parse(raw){
+  const LABEL=/^(英語|日本語|元の|タグ|翻訳|訳|原文|意味|english|japanese|tags?)(タグ|訳|の|翻訳|意味)*$/i,list=[];
+  raw=raw.replace(/^```.*$/gm,'').replace(/^(\s*\|?[^|\n]+\|[^|\n]+)\|[^|\n]*\|?\s*$/gm,'$1');
+  raw=raw.replace(/[（(][^（()）\n]*[)）]/g,x=>HAS.test(x)?x.replace(/[,、，]/g,'・'):x);
+  for(let line of raw.split(/[\n;；]+/)){
+    line=line.trim().replace(/^\|/,'').replace(/\|$/,'').replace(/^\s*(?:[-*•・]\s*(?=\S)|\d+[.)．、]\s+)/,'').trim();
+    const l=line.match(/^([^:：]{1,12})[:：]\s*(.*)$/);if(l&&LABEL.test(l[1].trim()))line=l[2];
+    if(!line||/^[\s|:-]+$/.test(line)||line.split('|').every(x=>LABEL.test(x.trim())))continue;
+    let last=null,delim='';
+    for(const part of line.split(/([,、，])/)){
+      if(/^[,、，]$/.test(part)){delim=part;continue}const t=part.trim();if(!t)continue;
+      const p=pairOf(t);
+      if(p)list.push(last={en:p[0].trim(),jp:p[1].trim()});
+      else if(last&&last.jp&&last.en&&delim==='、'&&!isEn(t))last.jp+='・'+t;
+      else list.push(last=isEn(t)||!HAS.test(t)?{en:t}:{only:t})}
+  }
+  let bad='';
+  for(let i=0;i<list.length;){let e=i;while(e<list.length&&list[e].en&&!list[e].jp)e++;let j=e;while(j<list.length&&list[j].only)j++;
+    const a=e-i,b=j-e;if(a&&a===b)for(let k=0;k<a;k++){list[i+k].jp=list[e+k].only;list[e+k].drop=true}
+    else if(a>1&&b>1)bad='英語が'+a+'個、日本語が'+b+'個で数が合いません。数をそろえるか、1個ずつ「smile（笑顔）」のように書いてください。';
+    i=Math.max(j,i+1)}
+  const keep=list.filter(x=>!x.drop);
+  return{texts:[...new Set(keep.map(x=>x.en||x.only))],pairs:keep.filter(x=>x.en&&x.jp),only:keep.some(x=>x.only),bad}}
+async function setJp(en,jp){const m=new Map(ja);if(jp)m.set(en,jp);else m.delete(en);await db.doc(base+'/ja').set({kind:'ja',pairs:[...m].map(([en,jp])=>({en,jp}))});ja=m}
+async function learn(pairs){if(!pairs.length)return;const m=new Map(ja);pairs.forEach(x=>m.set(x.en,x.jp));await db.doc(base+'/ja').set({kind:'ja',pairs:[...m].map(([en,jp])=>({en,jp}))});ja=m}
+const norm=t=>t.trim().replace(/^[([{]+/,'').replace(/(:[\d.]+)?[)\]}]+$/,'').replace(/_/g,' ').replace(/\s+/g,' ').toLowerCase();
+const J=x=>ja.get(x)||DICT.get(norm(x))?.jp||'';
+const need=()=>[...new Set(items.flatMap(t=>split(t.text)))].filter(x=>!J(x)&&!HAS.test(x));
+const jaOf=t=>split(t).map(x=>J(x)||x).join('、');
+function draw(){
+  const nd=need().length,qt=queue.reduce((a,x)=>a+x.n,0);$('qa').disabled=!ready||qBusy||!prompt1();$('qo').textContent='リストを見る（'+qt+'枚）';$('qo').disabled=!ready;if($('qd').open)drawQ();$('imp').disabled=$('bk').disabled=!ready;$('tr').hidden=!nd;$('tr').disabled=!ready;$('tr').textContent='日本語訳をつける（'+nd+'件）';$('js').hidden=!items.length;$('js').textContent=jaOn?'日本語訳を隠す':'日本語訳を表示';drawTip();
+  $('cats').replaceChildren(...[...names.keys(),FULL].map(i=>{const b=el('button',label(i),i===FULL?'full':'');b.ariaPressed=i===cat;b.style.setProperty('--c',COL[i]);b.onclick=()=>{if(busy)return;endBulk();cat=i;$('q').value='';draw();keep()};b.append(el('small',items.filter(t=>t.cat===i).length+'件'));return b}));
+  const q=$('q').value.trim().toLowerCase(),all=items.filter(t=>q?(t.name+' '+t.text+' '+jaOf(t.text)).toLowerCase().includes(q):t.cat===cat),tv=tagView&&cat!==FULL,show=all.filter(t=>t.name&&(q||!tv)),chips=all.filter(t=>!t.name&&(q||tv));
+  $('new').textContent='＋ '+label(cat)+'を追加';$('view').hidden=!!q||cat===FULL;$('vp').ariaPressed=!tv;$('vt').ariaPressed=tv;$('new').hidden=!!q||tv;$('add').hidden=!!q||!tv;
+  shown=chips;const mk=chips.filter(t=>marks.has(t.id)).length;$('tools').hidden=!chips.length&&!bulk;$('edit').hidden=bulk;$('all').hidden=$('kill').hidden=!bulk;$('bulk').textContent=bulk?'やめる':'まとめて削除';$('all').textContent=mk&&mk===chips.length?'選択をすべて外す':'すべて選ぶ';$('kill').textContent=mk+'件を削除';$('kill').disabled=!mk||busy;$('all').disabled=$('bulk').disabled=busy;
+  $('edit').textContent=editing?'タグの編集を終了':'タグを編集';
+  $('name').textContent=q?'検索結果':label(cat);$('rename').hidden=!!q||cat===FULL;
+  $('list').replaceChildren(...show.map(t=>{const d=el('div','','card'),b=el('button','','pick'),e=el('button','編集','ed');d.style.setProperty('--c',COL[t.cat]);b.ariaPressed=sel.includes(t.id);b.append(el('b',t.name),el('span',t.text));if(jaOn&&split(t.text).some(x=>J(x)))b.append(el('span',jaOf(t.text),'ja'));e.ariaLabel=t.name+'を編集';
+    b.onclick=()=>{const had=sel.includes(t.id);if(t.cat===0)sel=sel.filter(x=>!items.some(o=>o.id===x&&o.cat===0&&o.name));sel=had?sel.filter(x=>x!==t.id):[...sel,t.id];draw();keep()};e.onclick=()=>open('edit',t);d.append(b,e);return d}));
+  $('chips').replaceChildren(...chips.map(t=>{const b=el('button',t.text);if(jaOn&&J(t.text))b.append(el('small',J(t.text)));b.ariaPressed=bulk?marks.has(t.id):sel.includes(t.id);if(bulk&&marks.has(t.id))b.className='mark';b.style.setProperty('--c',COL[t.cat]);b.onclick=()=>{if(bulk){if(busy)return;marks.has(t.id)?marks.delete(t.id):marks.add(t.id);return draw()}if(editing)return open('tag',t);sel=sel.includes(t.id)?sel.filter(x=>x!==t.id):[...sel,t.id];draw();keep()};return b}));
+  if(ready&&!show.length&&!chips.length)$('list').textContent=tv&&!q?'まだタグがありません。上の欄から保存してください。':q?'見つかりませんでした。':cat===FULL?'プリセットを選んで、下の「プリセット保存」で完成プロンプトを選ぶと、ここに入ります。':'まだありません。上の「追加」から、名前とタグの組み合わせを保存すると、ここに名前が並びます。';
+  const text=prompt1();$('out').textContent=text||'プリセットやタグをタップすると、1枚分のプロンプトになります';
+  $('copy').disabled=$('clear').disabled=!text;$('keep').disabled=!text||!ready;
+  $('undo').hidden=!removed;$('new').disabled=$('save').disabled=$('rename').disabled=!ready;
+}
+const put=t=>db.doc(base+'/'+t.id).set({kind:'tag',name:t.name,text:t.text,cat:t.cat,at:t.at});
+const FAIL='保存できませんでした。通信を確認して、もう一度試してください。';
+function open(m,t,name,text,c,j){mode=m;target=t;const r=m==='rename',g=m==='tag';
+  $('dh').textContent=r?'カテゴリー名':g?'タグを編集':m==='edit'?'プリセットを編集':label(c??cat)+'を追加';
+  $('dt').value=name??(r?names[cat]:t?t.name||t.text:'');$('dx').value=text??(t?t.text:'');$('move').hidden=r;$('tl').hidden=r||g;$('nt').textContent=g?'タグ':r?'カテゴリーの名前':label(c??(t?t.cat:cat))+'の名前';$('dup').hidden=m!=='edit';$('del').hidden=m!=='edit'&&!g;$('err').textContent='';$('jl').hidden=!g;$('c2').hidden=r||g;$('dj').value=j??(g?J(t.text):'');
+  const at=c??(t?t.cat:cat);
+  $('move').replaceChildren(...[...names.keys(),...(g?[]:[FULL])].map(i=>{const l=el('label',''),x=document.createElement('input');x.type='radio';x.name='c';x.value=i;x.checked=i===at;x.onchange=keep;l.append(x,label(i));return l}));
+  if(!$('dlg').open)$('dlg').showModal();draw();keep()}
+const pickedCat=()=>+document.querySelector('#move input:checked').value;
+$('dlg').onclose=()=>{mode=null;keep()};
+$('rename').onclick=()=>open('rename');$('new').onclick=()=>open('new');$('cancel').onclick=()=>$('dlg').close();
+$('keep').onclick=()=>open('new',null,chosen().filter(t=>t.name).map(t=>t.name).join('＋'),prompt1(),new Set(chosen().map(t=>t.cat)).size===1?chosen()[0].cat:FULL);
+$('vp').onclick=()=>{if(busy)return;endBulk();tagView=false;draw();keep()};$('vt').onclick=()=>{tagView=true;draw();keep()};
+$('js').onclick=()=>{jaOn=!jaOn;draw();keep()};
+$('tr').onclick=()=>{sort={open:true,rows:null,done:[],mode:0,asked:null,lab:true};$('sx').value=need().slice(0,100).join(', ');$('sy').value='';tellS('');$('sd').showModal();drawSort();keep()};
+const tellQ=t=>$('qe').textContent=t;
+async function saveQ(list,ok,tell){if(qBusy)return false;qBusy=true;draw();let good=true;try{await db.doc(base+'/queue').set({kind:'queue',list});queue=list;tell(ok)}catch(_){good=false;tell(FAIL)}qBusy=false;draw();return good}
+function drawQ(){
+  if(document.activeElement?.className==='qname')return;
+  const total=queue.reduce((a,x)=>a+x.n,0);$('qn').textContent=queue.length?queue.length+'種類、合計'+total+'枚':'まだ空です。プリセットやタグを選んで「生成リストに追加」を押してください。';
+  $('qc').hidden=$('qx').hidden=!queue.length;$('qx').disabled=qBusy;$('qu').hidden=!gone;$('qu').disabled=qBusy;
+  $('ql').replaceChildren(...queue.map((x,i)=>{const d=el('div','','qi'),t=el('div',''),c=el('div',''),b=(txt,lab,fn,dis,cls)=>{const k=el('button',txt,cls);k.ariaLabel=x.name+lab;k.disabled=qBusy||dis;k.onclick=fn;return k},num=n=>saveQ(queue.map((y,j)=>j===i?{...y,n}:y),'',tellQ);
+    const w=document.createElement('p');const f=document.createElement('input');f.className='qname';f.id='qname'+i;f.value=x.name;f.ariaLabel='プロンプトの名前';f.autocomplete='off';f.disabled=qBusy;f.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)f.blur()};f.onblur=()=>{const v=f.value.trim();if(v&&v!==x.name)saveQ(queue.map(y=>y.text===x.text?{...y,name:v}:y),'名前を変えました',tellQ);else drawQ()};w.append(f,el('span',x.text));c.append(b('−','を1枚減らす',()=>num(x.n-1),x.n<2),el('output',x.n+'枚'),b('＋','を1枚増やす',()=>num(x.n+1),x.n>19),b('外す','をリストから外す',async()=>{const old=queue;if(await saveQ(queue.filter((_,j)=>j!==i),'外しました',tellQ)){gone=old;drawQ()}},false,'rm'));d.append(w,c);return d}))}
+$('qa').onclick=async()=>{const text=prompt1();if(!text)return;const ch=chosen(),name=ch.filter(t=>t.name).map(t=>t.name).join('＋')||'タグの組み合わせ',i=queue.findIndex(x=>x.text===text);
+  if(i>=0&&queue[i].n>=20)return say('同じプロンプトは20枚までです。');
+  const list=i>=0?queue.map((x,j)=>j===i?{...x,n:x.n+1}:x):[...queue,{name,text,n:1}];
+  if(await saveQ(list,'生成リストに追加しました',say)){gone=null;$('qa').textContent='追加しました';setTimeout(()=>$('qa').textContent='生成リストに追加',1200)}};
+$('qo').onclick=()=>{tellQ('');$('qd').showModal();drawQ()};$('qz').onclick=()=>$('qd').close();
+$('qx').onclick=async()=>{const old=queue;if(await saveQ([],'空にしました',tellQ)){gone=old;drawQ()}};
+$('qu').onclick=async()=>{if(await saveQ(gone,'元に戻しました',tellQ)){gone=null;drawQ()}};
+const copyQ=async(t,ok)=>{try{await navigator.clipboard.writeText(t);tellQ(ok)}catch(_){tellQ('コピーできませんでした。もう一度押してください。')}};
+$('qc').onclick=()=>copyQ(queue.flatMap(x=>Array(x.n).fill(x.text)).join('\n\n'),'コピーしました。Draw Thingsのスクリプトを実行して貼り付けてください。');
+$('qs').onclick=()=>copyQ($('dts').textContent.trim(),'スクリプトをコピーしました。');
+const tellS=t=>$('se').textContent=t;
+const catNames=()=>names.map(n=>n.replace(/[|｜]/g,'／'));
+// 画像の設定やネガティブを落とし、(a, b:1.2) を (a:1.2), (b:1.2) に分ける
+const clean=t=>t.split(/^\s*(?:negative prompt|steps)\s*:/im)[0].replace(/^\s*(?:positive )?prompt\s*:/i,'').replace(/\bBREAK\b/g,',').replace(/\(([^()]*,[^()]*?)(:[\d.]+)?\)/g,(m,a,w)=>HAS.test(m)?m:a.split(',').map(x=>x.trim()).filter(Boolean).map(x=>'('+x+(w||'')+')').join(', '));
+const regd=x=>items.find(t=>!t.name&&t.text===x);
+const guess=x=>regd(x)?.cat??DICT.get(norm(x))?.c??-2;
+const ask=(list,ja1)=>{const form='「英語タグ | 日本語訳 | カテゴリー」',cats='・カテゴリーは次から1つ選ぶ：'+catNames().join(' / ');
+  return ja1?'次の日本語の文章を、画像生成用の英語タグに分けて、日本語訳とカテゴリーを付けてください。\n\n・1行に1つ、'+form+'の形で書く\n・英語タグは短い小文字の言葉にする\n・文章に書かれている内容だけを使い、足さない\n'+cats+'\n・説明や前置きは書かず、コードブロックに入れて返す\n\n文章：\n'+list
+  :'次の画像生成用タグに、日本語訳とカテゴリーを付けてください。\n\n・1行に1つ、'+form+'の形で書く\n・英語タグは一字も変えず、順番も数もそのままにする\n・日本語訳は短く、意味がわかる言葉にする\n'+cats+'\n・説明や前置きは書かず、コードブロックに入れて返す\n\nタグ：\n'+list.join('\n')};
+// 「英語 | 日本語 | カテゴリー」の行だけを拾う
+function parseReply(t){
+  const N=catNames().map(x=>x.replace(/\s/g,'')),out=[];
+  for(let l of t.split('\n')){l=l.replace(/[｜\t]/g,'|').trim();if(!l.includes('|'))continue;
+    const c=l.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/,'').replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim().replace(/^(`+|\*\*)(.*)\1$/,'$2').trim());
+    if(!c[0]||/^[\s:-]+$/.test(c.join(''))||/^(英語(タグ)?|タグ|tag|english)$/i.test(c[0])||HAS.test(c[0]))continue;
+    out.push({en:c[0].replace(/[,、，]+/g,' ').trim(),jp:c[1]||'',c:N.indexOf((c[2]||'').replace(/\s/g,''))})}
+  if(!out.length)for(const p of parse(t.replace(/^```.*$/gm,'')).pairs)out.push({en:p.en,jp:p.jp,c:-1});
+  return out}
+function input(){ // 入力欄を英語タグの一覧にする
+  const got=parse(clean($('sx').value));if(!got.texts.length){tellS('タグを入力してください。');return}
+  if(got.bad){tellS(got.bad);return}
+  if(got.only){tellS('日本語だけの言葉が入っています。「日本語の文章からタグを作る」に切り替えるか、英語に直してください。');return}
+  if(got.texts.length>150){tellS('一度に扱えるのは150個までです（今は'+got.texts.length+'個）。分けて入れてください。');return}
+  return got}
+const missing=x=>!x.jp||(!sort.lab&&x.c===-2);
+const row=(en,own,rep)=>({en,jp:own||(rep&&rep.jp)||J(en),c:regd(en)?regd(en).cat:rep&&rep.c>=0?rep.c:guess(en)});
+function drawSort(){
+  const R=sort.rows,L=sort.lab;$('s1').hidden=!!R;$('s2').hidden=!R;$('sg').hidden=L;$('sh').textContent=L?'日本語名をつける':'プロンプトを仕分け';
+  $('m0').ariaPressed=!sort.mode;$('m1').ariaPressed=!!sort.mode;$('sk').hidden=!!sort.mode;$('sxl').textContent=sort.mode?'日本語の文章':'英語タグ（プロンプトを丸ごと貼ってもOK）';$('sx').placeholder=sort.mode?'黒髪の女の子が教室で笑っている':'1girl, black hair, smile, classroom';
+  for(const i of['go','sv','sr','sc','sn','ai','sk','ra','ua'])$(i).disabled=sBusy;if(!R)return;
+  const un=R.filter(x=>x.c===-2).length,no=R.filter(x=>!x.jp&&x.c!==-1).length,ex=R.filter(x=>x.extra).length,n=L?R.filter(x=>x.jp).length:R.filter(x=>x.c>=0).length;
+  $('sm').textContent=R.length+'件'+(no?'、訳なし'+no+'件':'')+(!L&&un?'、未分類'+un+'件':'')+(ex?'、頼んでいないタグ'+ex+'件':'')+'。内容を確認して、必要なら直してください。';
+  $('ra').hidden=sort.mode===1||!R.some(x=>x.c!==-1&&missing(x));$('ul').hidden=L||!un;$('snl').hidden=$('snh').hidden=L;$('sv').textContent=n+'件を保存';if(!n||(!L&&un))$('sv').disabled=true;
+  $('ua').replaceChildren(...['選んでください',...names,'保存しない'].map((m,i)=>{const p=el('option',m);p.value=i===0?'':i===7?-1:i-1;return p}));
+  if(document.activeElement?.closest?.('#rows'))return;
+  $('rows').replaceChildren(...R.map((x,i)=>{const d=el('div','','sr'+(L?' lab':'')),t=el('span',x.en),f=document.createElement('input');d.style.setProperty('--c',COL[x.c]||'#8a8f9a');
+    if(x.extra)t.append(el('em','頼んでいないタグです'));f.id='rj'+i;f.value=x.jp;f.placeholder='日本語名';f.ariaLabel=x.en+'の日本語名';f.autocomplete='off';f.disabled=sBusy;f.oninput=()=>{x.jp=f.value.trim();drawSort();keep()};t.append(f);d.append(t);
+    if(!L){const o=document.createElement('select');o.id='rc'+i;o.ariaLabel=x.en+'のカテゴリー';o.append(...[...names,'保存しない','未分類'].map((m,k)=>{const p=el('option',m);p.value=k===6?-1:k===7?-2:k;return p}));o.value=x.c;o.disabled=sBusy;o.onchange=()=>{x.c=+o.value;d.style.setProperty('--c',COL[x.c]||'#8a8f9a');drawSort();keep()};d.append(o)}return d}))}
+// 入力欄の内容をAI用の依頼文にしてコピーする
+async function askFrom(box,tell){const raw=box.value.trim();if(!raw)return tell('日本語で書いてから押してください。',true);
+  const text=HAS.test(raw)?ask(raw,true):ask(parse(clean(raw)).texts);
+  try{await navigator.clipboard.writeText(text);box.select();tell('AI用の依頼文をコピーしました。AIに送って、返事をこの欄に貼り替えてから保存してください。')}catch(_){tell('コピーできませんでした。もう一度押してください。',true)}}
+const note=(t,bad)=>{$('err').textContent=t;$('err').className=bad?'':'ok'};
+$('c1').onclick=()=>askFrom($('draft'),say);$('c2').onclick=()=>askFrom($('dx'),note);
+const redraw=()=>{document.activeElement?.blur?.();drawSort();keep()};
+$('imp').onclick=()=>{if(sort.lab){sort={open:true,rows:null,done:[],mode:0,asked:null,lab:false};$('sx').value=$('sy').value=''}sort.open=true;tellS('');$('sd').showModal();redraw()};
+$('sc').onclick=()=>$('sd').close();$('sd').oncancel=e=>{if(sBusy)e.preventDefault()};$('sd').onclose=()=>{sort.open=false;keep()};
+$('m0').onclick=()=>{sort.mode=0;tellS('');redraw()};$('m1').onclick=()=>{sort.mode=1;tellS('');redraw()};
+$('sr').onclick=()=>{sort.rows=null;sort.done=[];tellS('');redraw()};$('sx').oninput=$('sy').oninput=$('sn').oninput=()=>keep();
+async function copyAsk(text,ok){try{await navigator.clipboard.writeText(text);tellS(ok)}catch(_){tellS('コピーできませんでした。もう一度押してください。')}}
+$('ai').onclick=()=>{
+  if(sort.mode){const t=$('sx').value.trim();return t?copyAsk(ask(t,true),'コピーしました。AIに送って、返事を下に貼ってください。'):tellS('日本語の文章を書いてください。')}
+  const got=input();if(!got)return;const own=new Map(got.pairs.map(x=>[x.en,x.jp])),list=got.texts.filter(x=>missing(row(x,own.get(x)))),skip=got.texts.length-list.length;
+  if(!list.length)return tellS('全部、辞書か登録済みのタグにありました。「AIを使わずに確認へ進む」を押してください。');
+  copyAsk(ask(list),list.length+'件をコピーしました'+(skip?'（わかっている'+skip+'件は外しました）':'')+'。AIに送って、返事を下に貼ってください。')};
+$('go').onclick=()=>{
+  const rep=parseReply($('sy').value);if(!rep.length)return tellS($('sy').value.trim()?'読み取れる行がありませんでした。「smile | 笑顔 | ポーズ・表情」の形で返してもらってください。':'AIの返事を貼ってください。');
+  const seen=new Set(),uniq=rep.filter(x=>!seen.has(norm(x.en))&&seen.add(norm(x.en)));
+  if(sort.mode)sort.rows=uniq.map(x=>row(x.en,'',x));
+  else{const got=input();if(!got)return;const own=new Map(got.pairs.map(x=>[x.en,x.jp])),by=new Map(uniq.map(x=>[norm(x.en),x])),want=new Set(got.texts.map(norm));
+    sort.rows=[...got.texts.map(x=>row(x,own.get(x),by.get(norm(x)))),...uniq.filter(x=>!want.has(norm(x.en))).map(x=>({...row(x.en,'',x),extra:true,c:-1}))]}
+  sort.done=[];tellS('');redraw()};
+$('sk').onclick=()=>{const got=input();if(!got)return;const own=new Map(got.pairs.map(x=>[x.en,x.jp]));sort.rows=got.texts.map(x=>row(x,own.get(x)));sort.done=[];tellS('');redraw()};
+$('ra').onclick=()=>{const l=sort.rows.filter(x=>x.c!==-1&&missing(x)).map(x=>x.en);copyAsk(ask(l),l.length+'件をコピーしました。AIの返事は「入力に戻る」を押して、前の返事の下に貼り足してください。')};
+$('ua').onchange=()=>{const v=$('ua').value;if(v==='')return;sort.rows.forEach(x=>{if(x.c===-2)x.c=+v});redraw()};
+$('sv').onclick=async()=>{
+  const L=sort.lab,R=(sort.rows||[]).filter(x=>L?x.jp:x.c>=0),name=L?'':$('sn').value.trim();if(!R.length||sBusy||!ready)return;sBusy=true;redraw();let ok=0,moved=0;const now=Date.now();
+  try{
+    await learn(R.filter(x=>x.jp&&x.jp!==J(x.en)));
+    if(!L)for(const x of R){const t=regd(x.en);if(t){if(t.cat!==x.c){await put({...t,cat:x.c});moved++}}else{await put({id:'t'+crypto.randomUUID(),name:'',text:x.en,cat:x.c,at:now+ok});ok++}}
+    if(name)for(const c of new Set(R.map(x=>x.c)))if(!sort.done.includes(c)){await put({id:'t'+crypto.randomUUID(),name,text:R.filter(x=>x.c===c).map(x=>x.en).join(', '),cat:c,at:now+ok});sort.done.push(c)}
+    const same=R.length-ok-moved;sort={open:false,rows:null,done:[],mode:0,asked:null,lab:false};$('sx').value=$('sy').value=$('sn').value='';tellS('');sBusy=false;$('sd').close();if(!L){cat=R[0].c;tagView=!name}$('q').value='';
+    say(L?R.length+'件に日本語名をつけました':ok+'件のタグを保存しました'+(moved?'。'+moved+'件はカテゴリーを移しました':'')+(same?'（'+same+'件は登録済み）':'')+(name?'。プリセット「'+name+'」も作りました':''));persist()
+  }catch(_){tellS('途中で保存できなくなりました。もう一度「保存」を押してください。')}
+  sBusy=false;drawSort();draw();keep()};
+const endBulk=()=>{bulk=false;marks.clear()};
+$('bulk').onclick=()=>{if(bulk){endBulk();say('')}else{bulk=true;editing=false;say('消したいタグをタップして選んでください')}draw()};
+$('all').onclick=()=>{const every=shown.every(t=>marks.has(t.id));marks=new Set(every?[]:shown.map(t=>t.id));draw()};
+$('kill').onclick=async()=>{const list=shown.filter(t=>marks.has(t.id)),done=[];if(!list.length||busy)return;busy=true;draw();let bad=false;
+  try{for(const t of list){say('削除中… '+(done.length+1)+'/'+list.length);await db.doc(base+'/'+t.id).delete();done.push(t)}}catch(_){bad=true}
+  busy=false;if(done.length)removed=done;done.forEach(t=>marks.delete(t.id));
+  if(bad)say(done.length+'件削除しました。残りは削除できませんでした。もう一度試してください。');else{endBulk();say(done.length+'件削除しました')}draw()};
+$('edit').onclick=()=>{editing=!editing;say(editing?'直したいタグをタップしてください':'');draw()};
+$('draft').oninput=()=>keep();
+$('add').onsubmit=async e=>{e.preventDefault();if(!ready)return;const c=cat,raw=$('draft').value,rep=parseReply(raw);if(rep.some(x=>x.c>=0)){sort={open:true,rows:rep.map(x=>row(x.en,'',x)),done:[],mode:1,asked:null,lab:false};$('sx').value=$('sy').value='';$('draft').value='';tellS('');$('sd').showModal();return redraw()}const got=parse(raw);if(got.bad)return say(got.bad);const fresh=got.texts.filter(x=>!items.some(t=>!t.name&&t.cat===c&&t.text===x));
+  if(!fresh.length&&got.pairs.length){try{await learn(got.pairs);$('draft').value='';say('タグは登録済みなので、日本語訳だけ更新しました')}catch(_){say(FAIL)}draw();return keep()}
+  if(!fresh.length)return say(raw.trim()?'同じタグがすでにあります。':'タグを入力してください。');
+  $('save').disabled=true;const now=Date.now();
+  try{await learn(got.pairs);for(const[i,x]of fresh.entries())await put({id:'t'+crypto.randomUUID(),name:'',text:x,cat:c,at:now+i});if($('draft').value===raw)$('draft').value='';draw();say(fresh.length+'件保存しました'+(got.pairs.length?'（'+got.pairs.length+'件は日本語名つき）':''));persist()}catch(_){say(FAIL)}
+  $('save').disabled=false;keep()};
+$('dup').onclick=()=>open('new',null,$('dt').value+' のコピー',$('dx').value,pickedCat());
+$('df').onsubmit=async e=>{e.preventDefault();$('err').className='';const t=target,m=mode,got=parse(m==='tag'?$('dt').value:m==='rename'?'':$('dx').value),n=m==='tag'?got.texts.join(' '):$('dt').value.trim(),x=got.texts.join(', ');
+  if(got.bad)return $('err').textContent=got.bad;
+  if(!ready)return $('err').textContent='まだ読み込み中です。少し待ってください。';
+  if(!n)return $('err').textContent=m==='tag'?'タグを入力してください。':'名前を入力してください。';
+  if(m!=='rename'&&m!=='tag'&&!x)return $('err').textContent='タグを入力してください。';
+  $('ok').disabled=true;
+  try{
+    await learn(got.pairs);if(m==='tag'){const j=$('dj').value.trim();if(!got.pairs.length&&j!==J(n))await setJp(n,j)}
+    if(m==='rename'){const a=names.slice();a[cat]=n;await db.doc(base+'/names').set({kind:'names',names:a})}
+    else if(m==='tag')await put({...t,text:n,cat:pickedCat()});
+    else{const c=pickedCat();await put({id:m==='edit'?t.id:'t'+crypto.randomUUID(),name:n,text:x,cat:c,at:m==='edit'?t.at:Date.now()});cat=c;tagView=false;$('q').value=''}
+    $('dlg').close();say('保存しました');draw();persist()
+  }catch(_){$('err').textContent=FAIL}
+  $('ok').disabled=false};
+$('del').onclick=async()=>{$('err').className='';const t=target;try{await db.doc(base+'/'+t.id).delete();removed=[t];$('dlg').close();say('削除しました');draw()}catch(_){$('err').textContent='削除できませんでした。もう一度試してください。'}};
+$('undo').onclick=async()=>{try{while(removed.length){await put(removed[0]);removed=removed.slice(1)}removed=null;say('元に戻しました');draw()}catch(_){say(FAIL)}};
+$('q').oninput=()=>{draw();keep()};$('dt').oninput=$('dx').oninput=$('dj').oninput=()=>keep();
+$('clear').onclick=()=>{sel=[];draw();keep()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(prompt1());$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='コピー',1500)}catch(e){getSelection().selectAllChildren($('out'));say('コピーできませんでした。選択された文字を長押ししてコピーしてください。')}};
+// 入力途中の内容は、アプリを切り替えても残るようにする
+const DRAFT='preset-draft';
+function keep(){try{localStorage.setItem(DRAFT,JSON.stringify({sel,cat,tagView,jaOn,sort:{...sort,text:$('sx').value,reply:$('sy').value,name:$('sn').value},draft:$('draft').value,q:$('q').value,dlg:mode&&{mode,target,name:$('dt').value,text:$('dx').value,jp:$('dj').value,cat:pickedCat()}}))}catch(_){}}
+function restore(d){d=d||{};if(d.sel)sel=d.sel;if(d.cat)cat=d.cat;tagView=!!d.tagView;if(d.jaOn===false)jaOn=false;if(d.draft)$('draft').value=d.draft;if(d.q)$('q').value=d.q;draw();
+  if(d.sort){const{text,reply,name,...o}=d.sort;sort={...sort,...o};$('sx').value=text||'';$('sy').value=reply||'';$('sn').value=name||'';if(sort.open){$('sd').showModal();drawSort()}}
+  if(d.dlg)open(d.dlg.mode,d.dlg.target,d.dlg.name,d.dlg.text,d.dlg.cat,d.dlg.jp)}
+
+// 端末の中（IndexedDB）に保存する
+function openStore(){return new Promise((ok,no)=>{const q=indexedDB.open('prompt-preset',1);q.onupgradeneeded=()=>q.result.createObjectStore('docs');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)})}
+async function makeDb(){
+  const idb=await openStore(),mem=new Map();let cb=()=>{};
+  const read=()=>new Promise((ok,no)=>{const s=idb.transaction('docs').objectStore('docs'),k=s.getAllKeys(),v=s.getAll();v.onsuccess=()=>{mem.clear();k.result.forEach((x,i)=>mem.set(x,v.result[i]));ok()};v.onerror=()=>no(v.error)});
+  const write=fn=>new Promise((ok,no)=>{const t=idb.transaction('docs','readwrite');fn(t.objectStore('docs'));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
+  const chan='BroadcastChannel'in window?new BroadcastChannel('prompt-preset'):null,emit=()=>cb({docs:[...mem].map(([id,v])=>({id,data:()=>v}))}),changed=()=>{chan?.postMessage(1);emit()};
+  if(chan)chan.onmessage=()=>read().then(emit);await read();
+  return{all:()=>new Map(mem),collection:()=>({onSnapshot:f=>{cb=f;emit()}}),
+    doc:p=>{const id=p.slice(p.indexOf('/')+1);return{set:async v=>{await write(s=>s.put(v,id));mem.set(id,v);changed()},delete:async()=>{await write(s=>s.delete(id));mem.delete(id);changed()}}},
+    replace:async m=>{await write(s=>{s.clear();for(const[k,v]of m)s.put(v,k)});mem.clear();for(const[k,v]of m)mem.set(k,v);changed()}}}
+const persist=()=>{navigator.storage?.persist?.().catch(()=>{})};
+
+// バックアップ
+const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const daysSince=t=>Math.floor((Date.now()-t)/864e5);
+function drawTip(){const t=$('tip');if(!ready)return;let m='';
+  if(!standalone())m='先に、Safariの共有ボタンから「ホーム画面に追加」して、そちらを開いて使ってください。このままSafariで登録すると、ホーム画面のアプリとは別の場所に保存されます。';
+  else if(items.length>=10&&(!meta.backup||daysSince(meta.backup)>=7))m=(meta.backup?'最後のバックアップから'+daysSince(meta.backup)+'日たちました。':'まだバックアップがありません。')+'下の「バックアップと復元」から書き出してください。';
+  t.textContent=m;t.hidden=!m}
+let incoming=null,before=null;
+const tellB=t=>$('be').textContent=t;
+const count=m=>{const v=[...m.values()];return'タグ'+v.filter(x=>x.kind==='tag'&&!x.name).length+'件、プリセット'+v.filter(x=>x.kind==='tag'&&x.name).length+'件、生成リスト'+(v.find(x=>x.kind==='queue')?.list.length||0)+'種類'};
+function drawB(){$('bi').textContent='今のデータ：'+count(db.all())+'。'+(meta.backup?'前回の書き出し：'+new Date(meta.backup).toLocaleString('ja-JP'):'まだ書き出していません。');$('br').hidden=!incoming;$('bu').hidden=!before}
+$('bk').onclick=()=>{incoming=null;$('bf').value='';tellB('');drawB();$('bd').showModal()};$('bz').onclick=()=>$('bd').close();
+$('bx').onclick=async()=>{
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),name='prompt-preset-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
+  const docs=[...db.all()].filter(([,v])=>v.kind!=='meta').map(([id,data])=>({id,data})),body=JSON.stringify({app:'prompt-preset',version:1,exportedAt:d.toISOString(),docs},null,1);
+  try{const f=new File([body],name,{type:'application/json'});
+    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+    await db.doc(base+'/meta').set({kind:'meta',backup:Date.now()});tellB('書き出しました。「ファイル」アプリで、保存されているか確認してください。');drawB()
+  }catch(e){tellB(e?.name==='AbortError'?'書き出しを中止しました。':'書き出せませんでした。もう一度試してください。')}};
+function check(t){ // 決まった形のデータだけを受け取る
+  const o=JSON.parse(t),S=x=>typeof x==='string'&&x.length<=20000,m=new Map();if(o?.app!=='prompt-preset'||o.version!==1||!Array.isArray(o.docs))throw 0;
+  for(const{id,data:v}of o.docs){if(!S(id)||!id||!v)throw 0;
+    if(v.kind==='tag'&&S(v.text)&&v.text&&S(v.name)&&Number.isInteger(v.cat)&&v.cat>=0&&v.cat<=6)m.set(id,{kind:'tag',name:v.name,text:v.text,cat:v.cat,at:Number(v.at)||0});
+    else if(v.kind==='names'&&v.names?.length===6&&v.names.every(x=>S(x)&&x))m.set('names',{kind:'names',names:v.names.slice()});
+    else if(v.kind==='ja'&&Array.isArray(v.pairs)&&v.pairs.every(p=>S(p?.en)&&S(p.jp)))m.set('ja',{kind:'ja',pairs:v.pairs.map(p=>({en:p.en,jp:p.jp}))});
+    else if(v.kind==='queue'&&Array.isArray(v.list)&&v.list.every(x=>S(x?.name)&&S(x.text)&&Number.isInteger(x.n)&&x.n>0&&x.n<=20))m.set('queue',{kind:'queue',list:v.list.map(x=>({name:x.name,text:x.text,n:x.n}))});
+    else throw 0}
+  return m}
+$('bf').onchange=async()=>{incoming=null;const f=$('bf').files[0];if(f)try{if(f.size>2e7)throw 0;incoming=check(await f.text());tellB('ファイルの中身：'+count(incoming)+'。追加するか、置き換えるかを選んでください。')}catch(_){tellB('このアプリのバックアップとして読み取れませんでした。今のデータは変わっていません。')}drawB()};
+async function apply(m,ok){const old=db.all();try{if(old.has('meta'))m.set('meta',old.get('meta'));await db.replace(m);before=old;incoming=null;$('bf').value='';sel=[];removed=null;gone=null;tellB(ok);draw();keep()}catch(_){tellB('復元できませんでした。今のデータは変わっていません。')}drawB()}
+$('bo').onclick=()=>{if(incoming)apply(new Map(incoming),'置き換えました。')};
+$('ba').onclick=()=>{if(!incoming)return;const m=db.all(),key=v=>JSON.stringify([v.name,v.text,v.cat]),have=new Set([...m.values()].filter(v=>v.kind==='tag').map(key));let n=0;
+  for(const[id,v]of incoming){if(v.kind==='tag'){if(!have.has(key(v))){have.add(key(v));m.set(m.has(id)?'t'+crypto.randomUUID():id,v);n++}}
+    else if(v.kind==='ja'){const j=new Map(v.pairs.map(p=>[p.en,p.jp]));for(const p of m.get('ja')?.pairs||[])j.set(p.en,p.jp);m.set('ja',{kind:'ja',pairs:[...j].map(([en,jp])=>({en,jp}))})}
+    else if(v.kind==='queue'){const l=m.get('queue')?.list||[];m.set('queue',{kind:'queue',list:[...l,...v.list.filter(x=>!l.some(y=>y.text===x.text))]})}
+    else if(!m.has(id))m.set(id,v)}
+  apply(m,'タグとプリセットを合わせて'+n+'件追加しました。')};
+$('bu').onclick=async()=>{try{await db.replace(before);before=null;sel=[];tellB('復元する前に戻しました。');draw()}catch(_){tellB('戻せませんでした。もう一度試してください。')}drawB()};
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem(DRAFT))}catch(_){}
+try{restore(saved)}catch(_){draw()}
+(async()=>{try{
+  db=await makeDb();base='d';ready=true;say('');
+  db.collection().onSnapshot(s=>{
+    items=[];queue=[];ja=new Map();meta={};names=['キャラ','服装','ポーズ・表情','背景','画風・画質','その他'];
+    for(const x of s.docs){const v=x.data();if(v.kind==='names')names=v.names.slice();else if(v.kind==='meta')meta=v;else if(v.kind==='queue')queue=v.list.slice();else if(v.kind==='ja')ja=new Map(v.pairs.map(p=>[p.en,p.jp]));else if(v.kind==='tag')items.push({id:x.id,name:v.name||'',text:v.text,cat:v.cat,at:v.at})}
+    items.sort((a,b)=>a.at-b.at);draw()});
+}catch(_){say('この開き方では保存できません。プライベートブラウズを切るか、ホーム画面のアイコンから開いてください。')}})();
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+
+}
+</script></body></html>
